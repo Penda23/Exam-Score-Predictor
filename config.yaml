@@ -1,0 +1,58 @@
+# ------------------------------------------------------------------
+# Pipeline configuration
+# Edit values here to change the pipeline without touching the code.
+# ------------------------------------------------------------------
+
+data:
+  path: ./data/regression_bonus_practice_data.csv
+  target: final_test
+
+split:
+  test_size: 0.2
+  random_state: 42
+
+# Columns removed before modelling.
+# student_id is an identifier; sleep_time / wake_time are replaced by
+# engineered features; age, gender, mode_of_transport and bag_color
+# showed no relationship with the score during EDA.
+drop_columns:
+  - student_id
+  - sleep_time
+  - wake_time
+  - age
+  - gender
+  - mode_of_transport
+  - bag_color
+
+# Students scoring below weak_threshold are considered "weak".
+# The model flags a student for support if their predicted score is
+# below flag_cutoff (set a few marks above the threshold so fewer weak
+# students are missed).
+evaluation:
+  weak_threshold: 50
+  flag_cutoff: 53
+  cutoffs_to_compare: [50, 53, 55]
+
+cross_validation:
+  n_splits: 5
+
+models:
+  random_forest:
+    n_estimators: 300
+    min_samples_leaf: 3
+
+  gradient_boosting:
+    tune: true
+    n_iter: 25
+    param_grid:
+      learning_rate: [0.03, 0.05, 0.1]
+      max_iter: [200, 400, 800]
+      max_leaf_nodes: [15, 31, 63]
+      min_samples_leaf: [10, 20, 40]
+      l2_regularization: [0.0, 0.1, 1.0]
+
+output:
+  model_path: ./output/model.joblib
+  results_path: ./output/model_comparison.csv
+  weak_results_path: ./output/weak_student_detection.csv
+  cutoff_results_path: ./output/cutoff_comparison.csv
